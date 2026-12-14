@@ -66,7 +66,7 @@ jobs:
           result=$?
           cat gradle-checks.log
           if [[ $result -ne 0 ]]; then
-            diagnostic=$(grep -E '(^e:|error:|FAILURE:|Unresolved reference|What went wrong|Could not resolve|Execution failed)' gradle-checks.log | tail -n 12 | tr '\n' ' ' | cut -c1-5000)
+            diagnostic=$(tail -n 100 gradle-checks.log | tr '\n' ' ' | cut -c1-5000)
             echo "::error title=Gradle checks failed::$diagnostic"
             exit "$result"
           fi
@@ -79,7 +79,7 @@ jobs:
           result=$?
           cat gradle-build.log
           if [[ $result -ne 0 ]]; then
-            diagnostic=$(grep -E '(^e:|error:|FAILURE:|Unresolved reference|What went wrong|Could not resolve|Execution failed)' gradle-build.log | tail -n 12 | tr '\n' ' ' | cut -c1-5000)
+            diagnostic=$(tail -n 100 gradle-build.log | tr '\n' ' ' | cut -c1-5000)
             echo "::error title=Gradle packaging failed::$diagnostic"
             exit "$result"
           fi
