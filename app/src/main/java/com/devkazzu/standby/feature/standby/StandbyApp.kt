@@ -163,10 +163,10 @@ fun StandbyApp(repository: SettingsRepository) {
                     onDispose {
                         activity?.setKeepScreenOn(false)
                         activity?.setWindowBrightness(null)
-                        activity?.setImmersive(false)
+                        activity?.applyImmersiveMode(false)
                     }
                 }
-                LaunchedEffect(settings.immersiveMode) { activity?.setImmersive(settings.immersiveMode) }
+                LaunchedEffect(settings.immersiveMode) { activity?.applyImmersiveMode(settings.immersiveMode) }
                 LaunchedEffect(settings.keepScreenOn, settings.standbyEnabled, showingSettings) {
                     activity?.setKeepScreenOn(settings.keepScreenOn && settings.standbyEnabled && !showingSettings)
                 }

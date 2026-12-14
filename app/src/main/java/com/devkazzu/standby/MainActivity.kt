@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         setContent { StandbyApp(settingsRepository) }
     }
 
-    fun setImmersive(enabled: Boolean) {
+    fun applyImmersiveMode(enabled: Boolean) {
         immersiveEnabled = enabled
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         if (enabled) {
@@ -59,6 +59,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && immersiveEnabled) setImmersive(true)
+        if (hasFocus && immersiveEnabled) applyImmersiveMode(true)
     }
 }
