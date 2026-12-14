@@ -84,14 +84,6 @@ jobs:
             exit "$result"
           fi
 
-      - name: Run Compose UI smoke tests on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
-
       - name: Verify package identity and stage artifacts
         run: |
           mkdir -p deliverables
@@ -107,19 +99,37 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging deliverables/DEVKAZZU-STANDBY-v1.0.apk | grep -F "package: name='com.devkazzu.standby'"
           sha256sum deliverables/*
 
-      - name: Upload installable debug APK, release outputs and reports
-        if: always()
+      - name: Upload APK, AAB, unit-test reports and build logs
         uses: actions/upload-artifact@v7
         with:
           name: DEVKAZZU-STANDBY-v1.0-android
           path: |
-            deliverables/DEVKAZZU-STANDBY-v1.0.apk
             deliverables/*.apk
             deliverables/DEVKAZZU-STANDBY-v1.0.aab
             app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-debug.html
-            app/build/outputs/androidTest-results/connected/
             gradle-checks.log
             gradle-build.log
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run Compose UI smoke tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          script: ./gradlew --no-daemon connectedDebugAndroidTest
+
+      - name: Upload emulator test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: DEVKAZZU-STANDBY-v1.0-ui-test-reports
+          path: |
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
           if-no-files-found: warn
           retention-days: 30
