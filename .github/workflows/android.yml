@@ -59,10 +59,30 @@ jobs:
           echo "DEVKAZZU_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Run unit tests and lint
-        run: ./gradlew --no-daemon testDebugUnitTest lint
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon testDebugUnitTest lint > gradle-checks.log 2>&1
+          result=$?
+          cat gradle-checks.log
+          if [[ $result -ne 0 ]]; then
+            diagnostic=$(grep -E '(^e:|error:|FAILURE:|Unresolved reference|What went wrong|Could not resolve|Execution failed)' gradle-checks.log | tail -n 12 | tr '\n' ' ' | cut -c1-5000)
+            echo "::error title=Gradle checks failed::$diagnostic"
+            exit "$result"
+          fi
 
       - name: Build debug APK, release APK and AAB
-        run: ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease > gradle-build.log 2>&1
+          result=$?
+          cat gradle-build.log
+          if [[ $result -ne 0 ]]; then
+            diagnostic=$(grep -E '(^e:|error:|FAILURE:|Unresolved reference|What went wrong|Could not resolve|Execution failed)' gradle-build.log | tail -n 12 | tr '\n' ' ' | cut -c1-5000)
+            echo "::error title=Gradle packaging failed::$diagnostic"
+            exit "$result"
+          fi
 
       - name: Run Compose UI smoke tests on an emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -99,5 +119,7 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-debug.html
             app/build/outputs/androidTest-results/connected/
+            gradle-checks.log
+            gradle-build.log
           if-no-files-found: warn
           retention-days: 30
