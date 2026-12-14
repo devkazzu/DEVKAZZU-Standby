@@ -5,6 +5,12 @@ on:
     branches: [main, "arena/**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_ui_tests:
+        description: Run Compose instrumentation tests on a hosted Android emulator
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -114,6 +120,7 @@ jobs:
           retention-days: 30
 
       - name: Run Compose UI smoke tests on an emulator
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_ui_tests }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -124,7 +131,7 @@ jobs:
           script: ./gradlew --no-daemon connectedDebugAndroidTest
 
       - name: Upload emulator test reports
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.run_ui_tests }}
         uses: actions/upload-artifact@v7
         with:
           name: DEVKAZZU-STANDBY-v1.0-ui-test-reports

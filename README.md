@@ -47,7 +47,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### GitHub Actions
 
-`.github/workflows/android.yml` runs unit tests and lint, builds debug/release APKs and an AAB, runs the Compose smoke test on an API 35 emulator, verifies the package ID, and uploads the outputs and reports as the `DEVKAZZU-STANDBY-v1.0-android` workflow artifact. The installable debug APK is staged as `DEVKAZZU-STANDBY-v1.0.apk`; the release APK/AAB are unsigned unless signing secrets are configured.
+`.github/workflows/android.yml` runs unit tests and lint, builds debug/release APKs and an AAB, verifies the package ID, and uploads the outputs and reports as the `DEVKAZZU-STANDBY-v1.0-android` workflow artifact. The installable debug APK is staged as `DEVKAZZU-STANDBY-v1.0.apk`; the release APK/AAB are unsigned unless signing secrets are configured. Compose instrumentation tests are available through **Run workflow → Run Compose instrumentation tests**; this option is off by default because the hosted emulator in the initial verification runs did not boot before timeout.
 
 To sign CI release outputs, add these repository secrets:
 
