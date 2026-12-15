@@ -1,0 +1,22 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Signing material and private config
+*.jks
+*.keystore
+*.pem
+
+# Generated packages and reports
+*.apk
+*.aab
+captures/
+output-metadata.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
